@@ -1,0 +1,51 @@
+name: Tests
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, pdo, pdo_sqlite, bcmath, gd, zip
+          coverage: none
+
+      - name: Copy .env
+        run: cp .env.example .env
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Generate app key
+        run: php artisan key:generate
+
+      - name: Directory permissions
+        run: chmod -R 777 storage bootstrap/cache
+
+      # SQLite in-memory - tidak perlu setup service MySQL terpisah di CI,
+      # lebih cepat dan cukup untuk test unit/feature (bukan test performa).
+      - name: Configure SQLite for testing
+        run: |
+          touch database/testing.sqlite
+          echo "DB_CONNECTION=sqlite" >> .env
+          echo "DB_DATABASE=$(pwd)/database/testing.sqlite" >> .env
+          echo "BROADCAST_CONNECTION=log" >> .env
+          echo "QUEUE_CONNECTION=sync" >> .env
+          echo "MIDTRANS_SERVER_KEY=SB-Mid-server-ci-dummy-key" >> .env
+
+      - name: Run migrations
+        run: php artisan migrate --force
+
+      - name: Run tests
+        run: php artisan test

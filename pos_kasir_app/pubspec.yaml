@@ -1,0 +1,73 @@
+name: pos_kasir_app
+description: Aplikasi kasir POS Cimol Stick Kentang
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State management
+  flutter_riverpod: ^2.5.1
+
+  # Networking
+  dio: ^5.4.3
+
+  # Routing
+  go_router: ^14.2.0
+
+  # Secure storage untuk token auth
+  flutter_secure_storage: ^9.2.2
+
+  # Format mata uang Rupiah, tanggal, dll
+  intl: ^0.19.0
+
+  # Ekspor Dokumen & Laporan
+  pdf: ^3.10.8
+  printing: ^5.13.2
+  excel: ^4.0.3
+
+  # Generate QR code lokal dari string QRIS - menghindari ketergantungan
+  # pada gambar hosted (qr_url) yang bisa terblokir CORS saat app jalan
+  # sebagai web app.
+  qr_flutter: ^4.1.0
+
+  # Pilih gambar produk dari galeri/file explorer - image_picker mendukung
+  # web (mengembalikan XFile yang bisa dibaca sebagai bytes), berbeda dari
+  # package seperti file_picker yang butuh setup lebih rumit untuk web.
+  image_picker: ^1.1.2
+
+  # Bluetooth thermal printer & local storage
+  blue_thermal_printer: ^1.2.0+1
+  shared_preferences: ^2.3.2
+
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+  # Generator app icon dari 1 file gambar - lihat konfigurasi di bawah.
+  # Baru aktif dipakai setelah Anda taruh file logo di assets/icon/icon.png
+  # lalu jalankan: flutter pub run flutter_launcher_icons
+  flutter_launcher_icons: ^0.13.1
+
+flutter:
+  uses-material-design: true
+
+# Konfigurasi flutter_launcher_icons - TIDAK akan error meski assets/icon/icon.png
+# belum ada, cuma akan error saat Anda benar-benar MENJALANKAN perintah
+# generate icon tanpa file itu ada dulu.
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/icon.png"
+  min_sdk_android: 21
+  web:
+    generate: true
+  windows:
+    generate: true
